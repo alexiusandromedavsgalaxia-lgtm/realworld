@@ -8,5 +8,5 @@
   "orientation": "landscape",
   "background_color": "#0d151e",
   "theme_color": "#101a25",
-  "icons": []
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }
