@@ -216,7 +216,7 @@ struct RootView: View {
             Color(red:0.035,green:0.055,blue:0.075).ignoresSafeArea()
             if g.pendingSetup { SetupView() } else {
                 VStack(spacing:0) {
-                    HeaderView()
+                    HeaderView().environmentObject(advanced)
                     TabView(selection:$g.selectedTab) {
                         WorldView().tag(0).tabItem { Label("Mundo",systemImage:"map") }
                         EconomyView().tag(1).tabItem { Label("Economía",systemImage:"chart.line.uptrend.xyaxis") }
@@ -236,6 +236,7 @@ struct RootView: View {
 }
 struct HeaderView: View {
     @EnvironmentObject var g:WorldGame
+    @EnvironmentObject var advanced:AdvancedSystems
     var body: some View {
         VStack(spacing:10) {
             HStack {
@@ -244,8 +245,8 @@ struct HeaderView: View {
                     Text("\(g.nationName.uppercased())  ·  AÑO \(g.year)").font(.system(size:10,weight:.bold)).tracking(2).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button { g.save() } label:{Image(systemName:"square.and.arrow.down").font(.title3).padding(10).background(.white.opacity(0.08),in:Circle())}
-                Button { g.load() } label:{Image(systemName:"arrow.clockwise").font(.title3).padding(10).background(.white.opacity(0.08),in:Circle())}
+                Button { g.save(); advanced.save() } label:{Image(systemName:"square.and.arrow.down").font(.title3).padding(10).background(.white.opacity(0.08),in:Circle())}
+                Button { g.load(); advanced.restore() } label:{Image(systemName:"arrow.clockwise").font(.title3).padding(10).background(.white.opacity(0.08),in:Circle())}
             }
             HStack(spacing:7) {
                 Metric(label:"TESORO",value:"\(g.gold)",symbol:"◈")
