@@ -210,6 +210,7 @@ struct SaveState: Codable {
 
 struct RootView: View {
     @EnvironmentObject var g: WorldGame
+    @StateObject private var advanced = AdvancedSystems()
     var body: some View {
         ZStack {
             Color(red:0.035,green:0.055,blue:0.075).ignoresSafeArea()
@@ -222,7 +223,11 @@ struct RootView: View {
                         DiplomacyView().tag(2).tabItem { Label("Diplomacia",systemImage:"person.2") }
                         MilitaryView().tag(3).tabItem { Label("Ejército",systemImage:"shield.lefthalf.filled") }
                         ChronicleView().tag(4).tabItem { Label("Crónica",systemImage:"scroll") }
-                    }
+                        CouncilView().tag(5).tabItem { Label("Consejo",systemImage:"building.columns") }
+                        ResearchView().tag(6).tabItem { Label("Ciencia",systemImage:"atom") }
+                        TradeView().tag(7).tabItem { Label("Comercio",systemImage:"shippingbox") }
+                        ObjectivesView().tag(8).tabItem { Label("Objetivos",systemImage:"target") }
+                    }.environmentObject(advanced)
                     .tint(Color(red:0.85,green:0.72,blue:0.42))
                 }
             }
@@ -305,7 +310,7 @@ struct WorldView:View {
                     HStack { GameAction("Explorar","safari","120 ◈"){g.explore()};GameAction("Reclamar","flag","260 ◈"){g.claim()};GameAction("Colonizar","house","420 ◈"){g.settle()} }
                     HStack { GameAction("Construir","hammer","180 ◈"){g.build()};GameAction("Agricultura","leaf","130 ◈"){g.farm()} }
                 }.padding(13).background(.white.opacity(0.045),in:RoundedRectangle(cornerRadius:14))
-                Button { g.nextYear() } label:{Label("TERMINAR AÑO  ·  SIMULAR EL MUNDO",systemImage:"forward.end.fill").font(.headline).frame(maxWidth:.infinity).padding(14).background(Color.yellow.opacity(0.85),in:RoundedRectangle(cornerRadius:12)).foregroundStyle(.black)}
+                Button { advanced.advance(game:g); g.nextYear() } label:{Label("TERMINAR AÑO  ·  SIMULAR EL MUNDO",systemImage:"forward.end.fill").font(.headline).frame(maxWidth:.infinity).padding(14).background(Color.yellow.opacity(0.85),in:RoundedRectangle(cornerRadius:12)).foregroundStyle(.black)}
             }.padding(14)
         }
     }
