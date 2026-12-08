@@ -31,15 +31,6 @@ jobs:
           cp -R app/ios/build/Build/Products/Release-iphoneos/REALWORLD.app Payload/
           /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload REALWORLD.ipa
           test -s REALWORLD.ipa
-      - name: Publish IPA into app folder (requires Actions write permission)
-        continue-on-error: true
-        run: |
-          cp REALWORLD.ipa app/REALWORLD.ipa
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/REALWORLD.ipa
-          git commit -m "Publish compiled REALWORLD iPad IPA"
-          git push
       - uses: actions/upload-artifact@v4
         with:
           name: REALWORLD-iPad-unsigned-IPA
