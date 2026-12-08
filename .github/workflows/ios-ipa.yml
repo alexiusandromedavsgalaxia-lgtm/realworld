@@ -1,0 +1,39 @@
+name: Build REALWORLD iOS IPA
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "app-ios/**"
+      - ".github/workflows/ios-ipa.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_16.4.app/Contents/Developer
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: app-ios
+        run: xcodegen generate
+      - name: Build unsigned iOS app
+        working-directory: app-ios
+        run: |
+          xcodebuild -project REALWORLD.xcodeproj -scheme REALWORLD -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Package unsigned IPA
+        run: |
+          mkdir -p Payload
+          cp -R app-ios/build/Build/Products/Release-iphoneos/REALWORLD.app Payload/
+          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload REALWORLD-unsigned.ipa
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: REALWORLD-unsigned-IPA
+          path: REALWORLD-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 30
