@@ -376,6 +376,7 @@ struct MapGrid:View {
     func color(_ t:Territory)->Color {
         if !t.discovered{return Color.black.opacity(0.48)}
         if t.owner == g.nationName{return Color(red:0.49,green:0.38,blue:0.17)}
+        if t.claimedBy == g.nationName{return Color.yellow.opacity(0.65)}
         if let owner=t.owner { return owner=="Neravia" ? .blue.opacity(0.65) : owner=="Varkos" ? .red.opacity(0.65) : owner=="Eldoria" ? .green.opacity(0.65) : .orange.opacity(0.65) }
         return Color(red:0.22,green:0.34,blue:0.31)
     }
@@ -414,7 +415,7 @@ struct GlobeView:UIViewRepresentable {
             node.look(at:SCNVector3(0,0,0));planet.addChildNode(node)
         }
         for (i,t) in territories.enumerated() where t.discovered {
-            let patch=SCNSphere(radius:0.12 + CGFloat(t.level)*0.018);patch.segmentCount=16
+            let patch=SCNSphere(radius:t.id == selectedTerritory ? 0.19 : 0.12 + CGFloat(t.level)*0.018);patch.segmentCount=16
             let pm=SCNMaterial();pm.diffuse.contents=UIColor(red:0.72,green:0.62,blue:0.35,alpha:1);pm.emission.contents=UIColor(red:0.18,green:0.12,blue:0.04,alpha:0.35);patch.materials=[pm]
             let n=SCNNode(geometry:patch)
             n.name="territory_\\(t.id)"
