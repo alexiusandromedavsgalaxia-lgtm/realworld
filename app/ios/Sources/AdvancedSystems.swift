@@ -111,6 +111,15 @@ struct Objective: Identifiable, Codable {
         guard let i=routes.firstIndex(where:{$0.id==id}) else{return}
         routes[i].active=false;game.add("Se cierra la ruta comercial con \(routes[i].partner).")
     }
+    func restore() {
+        guard let data=UserDefaults.standard.data(forKey:"realworld.advanced.v1"), let saved=try? JSONDecoder().decode(AdvancedSave.self,from:data) else { return }
+        taxRate=saved.taxRate;budgetScience=saved.budgetScience;budgetInfrastructure=saved.budgetInfrastructure;budgetWelfare=saved.budgetWelfare;budgetDefense=saved.budgetDefense
+        policies=saved.policies;research=saved.research;routes=saved.routes;objectives=saved.objectives;policiesLog=saved.policiesLog
+    }
+    func save() {
+        let saved=AdvancedSave(taxRate:taxRate,budgetScience:budgetScience,budgetInfrastructure:budgetInfrastructure,budgetWelfare:budgetWelfare,budgetDefense:budgetDefense,policies:policies,research:research,routes:routes,objectives:objectives,policiesLog:policiesLog)
+        UserDefaults.standard.set(try? JSONEncoder().encode(saved),forKey:"realworld.advanced.v1")
+    }
     func advance(game:WorldGame) {
         let total=budgetScience+budgetInfrastructure+budgetWelfare+budgetDefense
         if total == 100 {
@@ -134,7 +143,7 @@ struct Objective: Identifiable, Codable {
                 game.add("Objetivo completado: \(objectives[i].title). Recompensa: \(objectives[i].reward) ◈.")
             }
         }
-        UserDefaults.standard.set(try? JSONEncoder().encode(AdvancedSave(taxRate:taxRate,budgetScience:budgetScience,budgetInfrastructure:budgetInfrastructure,budgetWelfare:budgetWelfare,budgetDefense:budgetDefense,policies:policies,research:research,routes:routes,objectives:objectives,policiesLog:policiesLog)),forKey:"realworld.advanced.v1")
+        save()
     }
 }
 struct AdvancedSave:Codable {
