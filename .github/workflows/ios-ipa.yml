@@ -8,6 +8,9 @@ on:
       - ".github/workflows/ios-ipa.yml"
 permissions:
   contents: read
+concurrency:
+  group: realworld-ios-build
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: macos-15
