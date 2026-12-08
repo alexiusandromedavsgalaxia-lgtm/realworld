@@ -35,3 +35,12 @@ Este repositorio contiene una aplicación web instalable (PWA), no un binario IP
 - `styles.css`: diseño adaptable y estilos.
 - `app.js`: simulación, mapa 2D/3D, economía y diplomacia.
 - `manifest.webmanifest`: metadatos de instalación PWA.
+
+
+## Publicación automática
+
+El repositorio incluye `.github/workflows/pages.yml`, que prepara la carpeta `app/` para GitHub Pages en cada actualización de esa carpeta. En GitHub, abre **Settings → Pages** y selecciona **GitHub Actions** como origen si todavía no está configurado. Después, consulta la ejecución del workflow en la pestaña **Actions** para obtener la URL publicada.
+
+## Próximas ampliaciones previstas
+
+La base está preparada para ampliar el simulador con más Estados controlados por IA, tratados multilaterales, colonias, conflictos abstractos, rutas comerciales, recursos regionales, cadenas de producción, instituciones y un mapa de mundo generado por semillas con exploración persistente.
