@@ -365,7 +365,7 @@ struct GlobeView:UIViewRepresentable {
             let patch=SCNSphere(radius:0.12 + CGFloat(t.level)*0.018);patch.segmentCount=16
             let pm=SCNMaterial();pm.diffuse.contents=UIColor(red:0.72,green:0.62,blue:0.35,alpha:1);pm.emission.contents=UIColor(red:0.18,green:0.12,blue:0.04,alpha:0.35);patch.materials=[pm]
             let n=SCNNode(geometry:patch)
-            let lat=Double((i/5)-2)*0.42;let lon=Double((i%5)-2)*0.62
+            let lat=Double((i/10)-5)*0.20;let lon=Double((i%10)-5)*0.32
             let r=1.38
             n.position=SCNVector3(Float(r*cos(lat)*sin(lon)),Float(r*sin(lat)),Float(r*cos(lat)*cos(lon)))
             planet.addChildNode(n)
