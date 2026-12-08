@@ -82,7 +82,7 @@ struct Chronicle: Identifiable, Codable {
             Nation(id:"Sahr",name:"Sahr",color:"orange",treasury:760,population:95,army:19,technology:1,relation:4,attitude:"Aislacionista")
         ]
         year=1; gold=1450; food=920; population=128; army=24; science=0; technology=1; stability=82
-        chronicle=[Chronicle(year:1,text:"La civilización de Axelia nace alrededor de Nova."),Chronicle(year:1,text:"Los cartógrafos conocen solo tres regiones. El resto del mundo permanece oculto.")]
+        chronicle=[Chronicle(year:1,text:"La civilización de Axelia nace alrededor de Nova."),Chronicle(year:1,text:"Los cartógrafos conocen unas pocas regiones. El resto del mundo permanece oculto.")]
         treaties=[]; selectedTerritory=12; selectedNation="Neravia"; started=false; pendingSetup=true
     }
     func begin(name:String, capitalName:String, governmentName:String) {
@@ -91,19 +91,19 @@ struct Chronicle: Identifiable, Codable {
         government=governmentName
         if let i=nations.firstIndex(where:{$0.isPlayer}) { nations[i].id=nationName; nations[i].name=nationName }
         for i in territories.indices where territories[i].owner == "Axelia" { territories[i].owner=nationName }
-        add("Se proclama (government.lowercased()) de (nationName). La capital es (capital).")
+        add("Se proclama \(government.lowercased()) de \(nationName). La capital es \(capital).")
         started=true; pendingSetup=false
     }
     var selected: Territory { territories.first(where:{$0.id == selectedTerritory}) ?? territories[12] }
     var playerTerritories: Int { territories.filter{$0.owner == nationName}.count }
     func add(_ message:String) { chronicle.insert(Chronicle(year:year,text:message),at:0); if chronicle.count > 80 { chronicle.removeLast() } }
-    func spend(_ amount:Int) -> Bool { guard gold >= amount else { add("Fondos insuficientes: necesitas (amount) ◈."); return false }; gold -= amount; return true }
+    func spend(_ amount:Int) -> Bool { guard gold >= amount else { add("Fondos insuficientes: necesitas \(amount) ◈."); return false }; gold -= amount; return true }
     func explore() {
         guard spend(120) else { return }
         let candidates=territories.indices.filter{!territories[$0].discovered}
         guard let i=candidates.randomElement() else { add("Los mapas conocidos ya cubren todo el continente."); return }
         territories[i].discovered=true
-        add("Una expedición cartográfica descubre (territories[i].name), una región de (territories[i].biome.lowercased()).")
+        add("Una expedición cartográfica descubre \(territories[i].name), una región de \(territories[i].biome.lowercased()).")
     }
     func build() {
         guard selected.owner == nationName else { add("Solo puedes construir en territorio propio."); return }
@@ -111,30 +111,30 @@ struct Chronicle: Identifiable, Codable {
         territories[selectedTerritory].level += 1
         territories[selectedTerritory].income += 12
         territories[selectedTerritory].food += 8
-        add("Obras en (selected.name): mejora de infraestructura al nivel (territories[selectedTerritory].level).")
+        add("Obras en \(selected.name): mejora de infraestructura al nivel \(territories[selectedTerritory].level).")
     }
     func farm() {
         guard selected.owner == nationName else { add("Necesitas controlar la región para desarrollar agricultura."); return }
         guard spend(130) else { return }
         territories[selectedTerritory].food += 35
-        add("Se amplían los cultivos de (selected.name).")
+        add("Se amplían los cultivos de \(selected.name).")
     }
     func research() {
         guard spend(220) else { return }
         science += 1
-        if science >= 3 { science=0; technology += 1; add("¡Salto tecnológico! Axelia alcanza el nivel (technology).") }
-        else { add("Investigación financiada. Progreso científico: (science)/3.") }
+        if science >= 3 { science=0; technology += 1; add("¡Salto tecnológico! Axelia alcanza el nivel \(technology).") }
+        else { add("Investigación financiada. Progreso científico: \(science)/3.") }
     }
     func recruit() {
         guard spend(160) else { return }
         army += 10
-        add("Se incorporan 10 unidades al ejército. Fuerza total: (army).")
+        add("Se incorporan 10 unidades al ejército. Fuerza total: \(army).")
     }
     func claim() {
         guard selected.discovered, selected.owner == nil else { add("La región no está disponible para reclamar."); return }
         guard spend(260) else { return }
         territories[selectedTerritory].claimedBy=nationName
-        add("Axelia registra una reclamación sobre (selected.name). La soberanía aún no está reconocida.")
+        add("Axelia registra una reclamación sobre \(selected.name). La soberanía aún no está reconocida.")
     }
     func settle() {
         guard selected.claimedBy == nationName, selected.owner == nil else { add("Primero necesitas una reclamación válida."); return }
@@ -142,27 +142,27 @@ struct Chronicle: Identifiable, Codable {
         territories[selectedTerritory].owner=nationName
         territories[selectedTerritory].claimedBy=nil
         population += 12
-        add("Se funda un asentamiento en (selected.name). El territorio queda bajo control de Axelia, pendiente de reconocimiento internacional.")
+        add("Se funda un asentamiento en \(selected.name). El territorio queda bajo control de Axelia, pendiente de reconocimiento internacional.")
     }
     func diplomacy(_ action:String) {
         guard spend(action == "Embajada" ? 100 : action == "Pacto comercial" ? 180 : 240) else { return }
         guard let i=nations.firstIndex(where:{$0.name == selectedNation}), !nations[i].isPlayer else { add("Selecciona una nación extranjera."); return }
         switch action {
-        case "Embajada": nations[i].relation=min(100,nations[i].relation+8); add("Axelia establece una embajada en (selectedNation). Las relaciones mejoran.")
-        case "Pacto comercial": nations[i].relation=min(100,nations[i].relation+14); gold += 90; treaties.append("Comercio · (selectedNation)"); add("Entra en vigor un pacto comercial con (selectedNation).")
-        default: nations[i].relation=min(100,nations[i].relation+22); treaties.append("No agresión · (selectedNation)"); add("Se firma un pacto de no agresión con (selectedNation).")
+        case "Embajada": nations[i].relation=min(100,nations[i].relation+8); add("Axelia establece una embajada en \(selectedNation). Las relaciones mejoran.")
+        case "Pacto comercial": nations[i].relation=min(100,nations[i].relation+14); gold += 90; treaties.append("Comercio · \(selectedNation)"); add("Entra en vigor un pacto comercial con \(selectedNation).")
+        default: nations[i].relation=min(100,nations[i].relation+22); treaties.append("No agresión · \(selectedNation)"); add("Se firma un pacto de no agresión con \(selectedNation).")
         }
     }
     func declareWar() {
         guard let i=nations.firstIndex(where:{$0.name == selectedNation}), !nations[i].isPlayer else { return }
         guard spend(300) else { return }
-        if army <= nations[i].army { stability=max(0,stability-18); nations[i].relation -= 35; add("La declaración de guerra contra (selectedNation) provoca una crisis: su ejército es superior. Pierdes estabilidad.") }
+        if army <= nations[i].army { stability=max(0,stability-18); nations[i].relation -= 35; add("La declaración de guerra contra \(selectedNation) provoca una crisis: su ejército es superior. Pierdes estabilidad.") }
         else {
             nations[i].relation -= 65
             let loss=max(3,nations[i].army/3); army=max(0,army-loss)
             let target=territories.indices.first(where:{territories[$0].owner == nil && territories[$0].discovered})
-            if let t=target { territories[t].owner=nationName; add("Victoria militar frente a (selectedNation). Axelia ocupa (territories[t].name). La ocupación no equivale a reconocimiento legal.") }
-            else { add("La campaña contra (selectedNation) termina sin cambios territoriales.") }
+            if let t=target { territories[t].owner=nationName; add("Victoria militar frente a \(selectedNation). Axelia ocupa \(territories[t].name). La ocupación no equivale a reconocimiento legal.") }
+            else { add("La campaña contra \(selectedNation) termina sin cambios territoriales.") }
         }
     }
     func nextYear() {
@@ -179,22 +179,22 @@ struct Chronicle: Identifiable, Codable {
             let roll=Int.random(in:0...99)
             if roll < 28 {
                 let t=territories.indices.filter{territories[$0].owner == nil && territories[$0].discovered}.randomElement()
-                if let t=t { territories[t].owner=nations[i].name; add("(nations[i].name) funda un asentamiento en (territories[t].name).") }
+                if let t=t { territories[t].owner=nations[i].name; add("\(nations[i].name) funda un asentamiento en \(territories[t].name).") }
             } else if roll < 48 {
-                nations[i].technology += 1; add("Los sabios de (nations[i].name) logran un avance tecnológico.")
+                nations[i].technology += 1; add("Los sabios de \(nations[i].name) logran un avance tecnológico.")
             } else if roll < 63 {
-                nations[i].army += 3; add("(nations[i].name) amplía sus fuerzas armadas.")
+                nations[i].army += 3; add("\(nations[i].name) amplía sus fuerzas armadas.")
             }
         }
         let event=Int.random(in:0...4)
         switch event {
-        case 0: food += 100; add("Año (year): cosecha excepcional en las tierras de Axelia.")
-        case 1: gold += 100; add("Año (year): los mercaderes aportan ingresos extraordinarios.")
-        case 2: stability=max(0,stability-4); add("Año (year): una disputa interna reduce la estabilidad.")
-        case 3: science += 1; add("Año (year): una escuela de Nova impulsa la investigación.")
-        default: add("Año (year): las fronteras permanecen tensas y los diplomáticos siguen negociando.")
+        case 0: food += 100; add("Año \(year): cosecha excepcional en las tierras de Axelia.")
+        case 1: gold += 100; add("Año \(year): los mercaderes aportan ingresos extraordinarios.")
+        case 2: stability=max(0,stability-4); add("Año \(year): una disputa interna reduce la estabilidad.")
+        case 3: science += 1; add("Año \(year): una escuela de Nova impulsa la investigación.")
+        default: add("Año \(year): las fronteras permanecen tensas y los diplomáticos siguen negociando.")
         }
-        add("Balance anual: +(income) ◈, +(harvest) alimentos. (playerTerritories) territorios bajo control.")
+        add("Balance anual: +\(income) ◈, +\(harvest) alimentos. \(playerTerritories) territorios bajo control.")
     }
     func save() {
         let data=try? JSONEncoder().encode(SaveState(year:year,gold:gold,food:food,population:population,army:army,science:science,technology:technology,stability:stability,nationName:nationName,capital:capital,government:government,territories:territories,nations:nations,chronicle:chronicle,treaties:treaties))
@@ -285,7 +285,7 @@ struct SetupView:View {
                 }
                 GroupBox("EL MUNDO") {
                     VStack(alignment:.leading,spacing:8) {
-                        Label("25 regiones con biomas y recursos distintos",systemImage:"map")
+                        Label("100 regiones con biomas y recursos distintos",systemImage:"map")
                         Label("4 naciones rivales con economías e IA",systemImage:"person.3")
                         Label("Exploración, reclamaciones y colonización",systemImage:"safari")
                         Label("Diplomacia, tratados, conflictos y tecnología",systemImage:"globe.europe.africa")
@@ -310,7 +310,7 @@ struct WorldView:View {
                 VStack(alignment:.leading,spacing:6) {
                     Text("REGIÓN SELECCIONADA").font(.caption.bold()).tracking(2).foregroundStyle(.secondary)
                     HStack { VStack(alignment:.leading,spacing:3){Text(g.selected.name).font(.title3.bold());Text("\(g.selected.biome) · Nivel \(g.selected.level)").font(.caption).foregroundStyle(.secondary)};Spacer();Text(g.selected.owner ?? (g.selected.claimedBy == nil ? "Sin soberanía" : "Reclamado")).font(.caption.bold()).padding(8).background(.white.opacity(0.08),in:Capsule()) }
-                    Text(g.selected.discovered ? "Región cartografiada. Recursos estimados: (g.selected.food) alimentos y (g.selected.income) ◈ de ingreso potencial." : "Zona sin explorar. No se conocen sus recursos ni su situación política.").font(.caption).foregroundStyle(.secondary)
+                    Text(g.selected.discovered ? "Región cartografiada. Recursos estimados: \(g.selected.food) alimentos y \(g.selected.income) ◈ de ingreso potencial." : "Zona sin explorar. No se conocen sus recursos ni su situación política.").font(.caption).foregroundStyle(.secondary)
                     HStack { GameAction("Explorar","safari","120 ◈"){g.explore()};GameAction("Reclamar","flag","260 ◈"){g.claim()};GameAction("Colonizar","house","420 ◈"){g.settle()} }
                     HStack { GameAction("Construir","hammer","180 ◈"){g.build()};GameAction("Agricultura","leaf","130 ◈"){g.farm()} }
                 }.padding(13).background(.white.opacity(0.045),in:RoundedRectangle(cornerRadius:14))
