@@ -297,6 +297,7 @@ struct SetupView:View {
 }
 struct WorldView:View {
     @EnvironmentObject var g:WorldGame
+    @EnvironmentObject var advanced:AdvancedSystems
     @State private var globe=false
     var body:some View {
         ScrollView {
