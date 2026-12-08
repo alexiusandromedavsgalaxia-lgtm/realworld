@@ -349,6 +349,15 @@ struct GlobeView:UIViewRepresentable {
         let mat=SCNMaterial();mat.diffuse.contents=UIColor(red:0.08,green:0.31,blue:0.29,alpha:1);mat.specular.contents=UIColor.white;mat.shininess=0.5;sphere.materials=[mat]
         let planet=SCNNode(geometry:sphere);root.addChildNode(planet)
         let wire=SCNSphere(radius:1.36);wire.segmentCount=36;let wm=SCNMaterial();wm.fillMode = .lines;wm.diffuse.contents=UIColor(red:0.55,green:0.76,blue:0.68,alpha:0.2);wm.emission.contents=UIColor(red:0.25,green:0.5,blue:0.43,alpha:0.35);wire.materials=[wm];planet.addChildNode(SCNNode(geometry:wire))
+        let landColor=UIColor(red:0.31,green:0.49,blue:0.34,alpha:1)
+        let plates:[(Float,Float,Float,Float,Float,Float)]=[(-0.62,0.28,0.86,0.42,0.23,0.17),(-0.15,0.62,0.72,0.31,0.16,0.12),(0.48,0.30,0.82,0.36,0.20,0.15),(0.78,-0.28,0.65,0.25,0.18,0.12),(-0.45,-0.48,0.76,0.32,0.20,0.13),(0.10,-0.10,1.02,0.28,0.16,0.12),(0.65,0.66,0.55,0.22,0.14,0.11)]
+        for (lat,lon,r,sx,sy,sz) in plates {
+            let land=SCNSphere(radius:1);land.segmentCount=28
+            let lm=SCNMaterial();lm.diffuse.contents=landColor;lm.isDoubleSided=true;land.materials=[lm]
+            let node=SCNNode(geometry:land);node.scale=SCNVector3(sx,sy,sz)
+            node.position=SCNVector3(r*cos(lat)*sin(lon),r*sin(lat),r*cos(lat)*cos(lon))
+            node.look(at:SCNVector3(0,0,0));planet.addChildNode(node)
+        }
         for (i,t) in territories.enumerated() where t.discovered {
             let patch=SCNSphere(radius:0.12 + CGFloat(t.level)*0.018);patch.segmentCount=16
             let pm=SCNMaterial();pm.diffuse.contents=UIColor(red:0.72,green:0.62,blue:0.35,alpha:1);pm.emission.contents=UIColor(red:0.18,green:0.12,blue:0.04,alpha:0.35);patch.materials=[pm]
