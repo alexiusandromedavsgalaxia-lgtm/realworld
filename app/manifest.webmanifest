@@ -1,0 +1,12 @@
+{
+  "name": "REALWORLD · Dawn of Nations",
+  "short_name": "REALWORLD",
+  "description": "Simulador de creación y evolución de civilizaciones.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d151e",
+  "theme_color": "#101a25",
+  "icons": []
+}
