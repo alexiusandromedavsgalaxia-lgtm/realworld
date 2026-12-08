@@ -1,22 +1,23 @@
 # REALWORLD · juego nativo para iPad
 
-El proyecto iOS nativo está en `app/ios`. La carpeta `app/` también conserva los antiguos recursos web, pero **el IPA se construye desde el código Swift nativo**, no desde la PWA.
+Aplicación iPadOS nativa construida con SwiftUI y SceneKit. El código de la app está en `Sources/`; el IPA se genera desde ese proyecto.
 
-## Contenido jugable
-- Configuración inicial de país, capital y gobierno.
-- Mapa 2D interactivo con 25 regiones, niebla de exploración, biomas, control territorial y reclamaciones.
-- Vista de globo 3D SceneKit con regiones conocidas y cámara táctil.
-- Economía anual: tesoro, alimentos, población, ingresos, estabilidad e inversión.
-- Construcción, agricultura, exploración, colonización e investigación.
-- Cuatro países rivales con decisiones autónomas por turnos.
-- Diplomacia: embajadas, pactos comerciales, no agresión y guerra.
-- Ejército, reclutamiento, consecuencias y crónica de acontecimientos.
-- Guardado y carga local.
+## Sistemas de juego
+- Nueva partida con país, capital y forma de gobierno configurables.
+- Mundo de 100 regiones, biomas, niebla de exploración y cuatro potencias rivales.
+- Mapa 2D desplazable con selección de territorios.
+- Globo 3D táctil con continentes estilizados y selección de regiones.
+- Economía anual: tesoro, alimentos, población, impuestos, estabilidad e ingresos.
+- Consejo de Estado, presupuesto nacional y reformas.
+- Árbol tecnológico de siete proyectos con requisitos y desbloqueos.
+- Exploración, reclamaciones, colonización, construcción y agricultura.
+- Diplomacia: embajadas, pactos comerciales, no agresión, alianzas y ruptura de tratados.
+- Reconocimiento internacional de fronteras y soberanía.
+- Naciones rivales con decisiones autónomas de exploración, colonización, investigación, ejército y diplomacia.
+- Comercio internacional, objetivos nacionales, recompensas y crónica.
+- Guardado y recuperación local.
 
-## Compilar
-GitHub Actions compila el proyecto en un runner macOS:
-1. Abre la pestaña Actions.
-2. Selecciona **Build REALWORLD iPad IPA**.
-3. Descarga el artifact `REALWORLD-iPad-unsigned-IPA`.
+## Compilación
+El workflow **Build REALWORLD iPad IPA** compila el proyecto con Xcode en GitHub Actions y publica el archivo `app/REALWORLD.ipa`, además del artefacto descargable.
 
-El workflow produce un IPA **sin firma**. Es un paquete IPA real generado desde una app iOS nativa, pero no se puede instalar directamente en un iPad hasta firmarlo con un certificado y perfil de aprovisionamiento válidos de Apple. No se incluyen credenciales ni se intenta eludir la gestión MDM del dispositivo.
+El IPA automático es **sin firma**. Para instalarlo directamente en un iPad hace falta una firma y un perfil de aprovisionamiento válidos de Apple. No se incluyen credenciales ni se intenta eludir la gestión MDM de dispositivos escolares.
