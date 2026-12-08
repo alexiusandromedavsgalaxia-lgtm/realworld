@@ -31,7 +31,8 @@ jobs:
           cp -R app/ios/build/Build/Products/Release-iphoneos/REALWORLD.app Payload/
           /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload REALWORLD.ipa
           test -s REALWORLD.ipa
-      - name: Publish IPA into app folder
+      - name: Publish IPA into app folder (requires Actions write permission)
+        continue-on-error: true
         run: |
           cp REALWORLD.ipa app/REALWORLD.ipa
           git config user.name "github-actions[bot]"
