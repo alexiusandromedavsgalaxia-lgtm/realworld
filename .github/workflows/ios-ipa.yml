@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "app/ios/**"
+      - "app/ios/Sources/**"
+      - "app/ios/project.yml"
       - ".github/workflows/ios-ipa.yml"
 permissions:
   contents: write
