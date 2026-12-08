@@ -6,13 +6,13 @@ El proyecto de aplicación está en [ios/](ios/). No es una web empaquetada: se 
 
 ## Sistemas del juego
 - Nueva partida con nombre de nación, capital y forma de gobierno.
-- Mundo de 25 regiones, biomas, territorios ocultos, reclamaciones y colonización.
+- Mundo de 100 regiones, biomas, territorios ocultos, reclamaciones y colonización.
 - Cartografía 2D seleccionable y globo 3D táctil con continentes estilizados.
 - Economía anual: tesoro, alimentos, población, impuestos, estabilidad e ingresos.
 - Consejo de Estado con presupuesto por áreas y reformas.
 - Árbol tecnológico con siete proyectos y desbloqueos progresivos.
 - Cuatro potencias rivales que desarrollan población, economía, tecnología, ejército y territorios.
-- Diplomacia, embajadas, pactos comerciales, no agresión y guerra abstracta por turnos.
+- Diplomacia, embajadas, pactos comerciales, alianzas, reconocimiento de fronteras, ruptura de tratados y guerra abstracta por turnos.
 - Rutas de comercio internacionales.
 - Ejército, reclutamiento, infraestructura, agricultura y exploración.
 - Objetivos nacionales, recompensas y crónica mundial.
