@@ -35,6 +35,7 @@ struct Territory: Identifiable, Codable {
     var income: Int
     var x: Int
     var y: Int
+    var recognizedBy: [String]? = []
 }
 
 struct Chronicle: Identifiable, Codable {
@@ -145,13 +146,33 @@ struct Chronicle: Identifiable, Codable {
         add("Se funda un asentamiento en \(selected.name). El territorio queda bajo control de Axelia, pendiente de reconocimiento internacional.")
     }
     func diplomacy(_ action:String) {
-        guard spend(action == "Embajada" ? 100 : action == "Pacto comercial" ? 180 : 240) else { return }
+        guard spend(action == "Embajada" ? 100 : action == "Pacto comercial" ? 180 : action == "Alianza" ? 400 : 240) else { return }
         guard let i=nations.firstIndex(where:{$0.name == selectedNation}), !nations[i].isPlayer else { add("Selecciona una nación extranjera."); return }
         switch action {
         case "Embajada": nations[i].relation=min(100,nations[i].relation+8); add("Axelia establece una embajada en \(selectedNation). Las relaciones mejoran.")
         case "Pacto comercial": nations[i].relation=min(100,nations[i].relation+14); gold += 90; treaties.append("Comercio · \(selectedNation)"); add("Entra en vigor un pacto comercial con \(selectedNation).")
+        case "Alianza":
+            guard nations[i].relation >= 25 else { add("\(selectedNation) rechaza la alianza: la confianza todavía es insuficiente."); return }
+            nations[i].relation=min(100,nations[i].relation+15); treaties.append("Alianza · \(selectedNation)"); add("Axelia y \(selectedNation) firman una alianza.")
         default: nations[i].relation=min(100,nations[i].relation+22); treaties.append("No agresión · \(selectedNation)"); add("Se firma un pacto de no agresión con \(selectedNation).")
         }
+    }
+    func recognizeBorder() {
+        guard selected.owner == nationName else { add("Solo puedes solicitar reconocimiento para un territorio bajo tu control."); return }
+        guard let i=nations.firstIndex(where:{$0.name == selectedNation}), !nations[i].isPlayer else { add("Selecciona una nación extranjera."); return }
+        guard nations[i].relation >= -10 else { add("\(selectedNation) rechaza reconocer la frontera por las tensiones diplomáticas."); return }
+        var recognised=territories[selectedTerritory].recognizedBy ?? []
+        guard !recognised.contains(selectedNation) else { add("\(selectedNation) ya reconoce esta frontera."); return }
+        recognised.append(selectedNation);territories[selectedTerritory].recognizedBy=recognised
+        nations[i].relation=min(100,nations[i].relation+4)
+        add("\(selectedNation) reconoce oficialmente la soberanía de Axelia sobre \(selected.name).")
+    }
+    func breakTreaty() {
+        let marker="· \(selectedNation)"
+        guard let index=treaties.firstIndex(where:{$0.hasSuffix(marker)}) else { add("No hay ningún tratado vigente con \(selectedNation)."); return }
+        let treaty=treaties.remove(at:index)
+        if let i=nations.firstIndex(where:{$0.name==selectedNation}) { nations[i].relation=max(-100,nations[i].relation-24) }
+        add("Axelia rompe el tratado \(treaty). Las relaciones bilaterales se deterioran.")
     }
     func declareWar() {
         guard let i=nations.firstIndex(where:{$0.name == selectedNation}), !nations[i].isPlayer else { return }
@@ -323,7 +344,7 @@ struct WorldView:View {
                 else { MapGrid().frame(height:540).clipShape(RoundedRectangle(cornerRadius:16)) }
                 VStack(alignment:.leading,spacing:6) {
                     Text("REGIÓN SELECCIONADA").font(.caption.bold()).tracking(2).foregroundStyle(.secondary)
-                    HStack { VStack(alignment:.leading,spacing:3){Text(g.selected.name).font(.title3.bold());Text("\(g.selected.biome) · Nivel \(g.selected.level)").font(.caption).foregroundStyle(.secondary)};Spacer();Text(g.selected.owner ?? (g.selected.claimedBy == nil ? "Sin soberanía" : "Reclamado")).font(.caption.bold()).padding(8).background(.white.opacity(0.08),in:Capsule()) }
+                    HStack { VStack(alignment:.leading,spacing:3){Text(g.selected.name).font(.title3.bold());Text("\(g.selected.biome) · Nivel \(g.selected.level)").font(.caption).foregroundStyle(.secondary)};Spacer();Text(g.selected.owner == g.nationName ? ((g.selected.recognizedBy?.isEmpty == false) ? "Soberanía reconocida" : "Control nacional") : (g.selected.owner ?? (g.selected.claimedBy == nil ? "Sin soberanía" : "Reclamado"))).font(.caption.bold()).padding(8).background(.white.opacity(0.08),in:Capsule()) }
                     Text(g.selected.discovered ? "Región cartografiada. Recursos estimados: \(g.selected.food) alimentos y \(g.selected.income) ◈ de ingreso potencial." : "Zona sin explorar. No se conocen sus recursos ni su situación política.").font(.caption).foregroundStyle(.secondary)
                     HStack { GameAction("Explorar","safari","120 ◈"){g.explore()};GameAction("Reclamar","flag","260 ◈"){g.claim()};GameAction("Colonizar","house","420 ◈"){g.settle()} }
                     HStack { GameAction("Construir","hammer","180 ◈"){g.build()};GameAction("Agricultura","leaf","130 ◈"){g.farm()} }
@@ -457,6 +478,9 @@ struct DiplomacyView:View {
                 GameAction("Abrir embajada","building.2","100 ◈"){g.diplomacy("Embajada")}
                 GameAction("Pacto comercial","shippingbox","180 ◈"){g.diplomacy("Pacto comercial")}
                 GameAction("No agresión","handshake","240 ◈"){g.diplomacy("No agresión")}
+                GameAction("Alianza","person.3.sequence","400 ◈"){g.diplomacy("Alianza")}
+                GameAction("Reconocer frontera","checkmark.seal","Gratis"){g.recognizeBorder()}
+                GameAction("Romper tratado","xmark.seal","Coste diplomático"){g.breakTreaty()}
                 GameAction("Declarar guerra","flag.slash","300 ◈"){g.declareWar()}
             }.padding(.vertical,5)
         }
