@@ -69,8 +69,10 @@ struct Chronicle: Identifiable, Codable {
     let names = ["Valle del Alba","Bosque de Eryn","Costa de Bruma","Montañas Grises","Delta Esmeralda","Llanuras del Sur","Archipiélago Azul","Desierto de Sahr","Lago de Cristal","Colinas de Arven","Marisma Verde","Tundra del Norte","Sabana Dorada","Valle de los Vientos","Acantilados de Oria","Taiga de Nival","Estepa Roja","Marismas de Luma","Meseta Central","Arrecife de Nácar","Fiordos de Skeld","Cañón Carmesí","Selva de Umara","Tierras Altas","Bahía de Nácar"]
     init() { newWorld() }
     func newWorld() {
-        territories = (0..<25).map { i in
-            Territory(id:i, name:names[i], biome:biomes[i], owner:i == 12 ? "Axelia" : nil, discovered:i == 12 || i == 7 || i == 17, claimedBy:nil, level:i == 12 ? 2 : 0, food:40 + (i*13)%70, income:18 + (i*7)%28, x:i%5, y:i/5)
+        territories = (0..<100).map { i in
+            let owner:String? = i == 12 ? "Axelia" : i == 4 ? "Neravia" : i == 19 ? "Varkos" : i == 67 ? "Eldoria" : i == 83 ? "Sahr" : nil
+            let known = [4,7,12,17,19,28,34,67,83].contains(i)
+            return Territory(id:i, name:"\(names[i % names.count]) · \(String(format:"%02d",i+1))", biome:biomes[i % biomes.count], owner:owner, discovered:known, claimedBy:nil, level:owner == nil ? 0 : 2, food:35 + (i*17)%90, income:14 + (i*11)%34, x:i%10, y:i/10)
         }
         nations = [
             Nation(id:"Axelia",name:"Axelia",color:"gold",treasury:1450,population:128,army:24,technology:1,relation:0,attitude:"Tú",isPlayer:true),
@@ -304,7 +306,7 @@ struct WorldView:View {
             VStack(alignment:.leading,spacing:12) {
                 HStack { Text("CARTOGRAFÍA").font(.caption.bold()).tracking(3);Spacer();Picker("Vista",selection:$globe){Text("2D").tag(false);Text("3D").tag(true)}.pickerStyle(.segmented).frame(width:120) }
                 if globe { GlobeView(territories:g.territories).frame(height:330).clipShape(RoundedRectangle(cornerRadius:16)) }
-                else { MapGrid().frame(height:330).clipShape(RoundedRectangle(cornerRadius:16)) }
+                else { MapGrid().frame(height:540).clipShape(RoundedRectangle(cornerRadius:16)) }
                 VStack(alignment:.leading,spacing:6) {
                     Text("REGIÓN SELECCIONADA").font(.caption.bold()).tracking(2).foregroundStyle(.secondary)
                     HStack { VStack(alignment:.leading,spacing:3){Text(g.selected.name).font(.title3.bold());Text("\(g.selected.biome) · Nivel \(g.selected.level)").font(.caption).foregroundStyle(.secondary)};Spacer();Text(g.selected.owner ?? (g.selected.claimedBy == nil ? "Sin soberanía" : "Reclamado")).font(.caption.bold()).padding(8).background(.white.opacity(0.08),in:Capsule()) }
@@ -319,7 +321,7 @@ struct WorldView:View {
 }
 struct MapGrid:View {
     @EnvironmentObject var g:WorldGame
-    let cols=[GridItem(.flexible()),GridItem(.flexible()),GridItem(.flexible()),GridItem(.flexible()),GridItem(.flexible())]
+    let cols=Array(repeating:GridItem(.flexible(),spacing:4),count:8)
     var body:some View {
         LazyVGrid(columns:cols,spacing:4) {
             ForEach(g.territories) { t in
