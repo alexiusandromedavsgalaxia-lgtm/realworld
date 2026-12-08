@@ -319,7 +319,7 @@ struct WorldView:View {
         ScrollView {
             VStack(alignment:.leading,spacing:12) {
                 HStack { Text("CARTOGRAFÍA").font(.caption.bold()).tracking(3);Spacer();Picker("Vista",selection:$globe){Text("2D").tag(false);Text("3D").tag(true)}.pickerStyle(.segmented).frame(width:120) }
-                if globe { GlobeView(territories:g.territories).frame(height:330).clipShape(RoundedRectangle(cornerRadius:16)) }
+                if globe { GlobeView(territories:g.territories,selectedTerritory:$g.selectedTerritory).frame(height:330).clipShape(RoundedRectangle(cornerRadius:16)) }
                 else { MapGrid().frame(height:540).clipShape(RoundedRectangle(cornerRadius:16)) }
                 VStack(alignment:.leading,spacing:6) {
                     Text("REGIÓN SELECCIONADA").font(.caption.bold()).tracking(2).foregroundStyle(.secondary)
@@ -337,6 +337,7 @@ struct MapGrid:View {
     @EnvironmentObject var g:WorldGame
     let cols=Array(repeating:GridItem(.flexible(),spacing:4),count:8)
     var body:some View {
+        ScrollView {
         LazyVGrid(columns:cols,spacing:4) {
             ForEach(g.territories) { t in
                 Button { g.selectedTerritory=t.id } label:{
@@ -347,7 +348,8 @@ struct MapGrid:View {
                     }.foregroundStyle(.white).frame(maxWidth:.infinity).frame(height:59).background(color(t),in:RoundedRectangle(cornerRadius:7)).overlay(RoundedRectangle(cornerRadius:7).stroke(g.selectedTerritory == t.id ? .yellow : .white.opacity(0.12),lineWidth:g.selectedTerritory == t.id ? 2 : 1))
                 }.buttonStyle(.plain)
             }
-        }.padding(8).background(LinearGradient(colors:[Color(red:0.05,green:0.2,blue:0.25),Color(red:0.07,green:0.13,blue:0.17)],startPoint:.topLeading,endPoint:.bottomTrailing))
+        }.padding(8)
+        }.background(LinearGradient(colors:[Color(red:0.05,green:0.2,blue:0.25),Color(red:0.07,green:0.13,blue:0.17)],startPoint:.topLeading,endPoint:.bottomTrailing))
     }
     func icon(_ t:Territory)->String { guard t.discovered else{return "questionmark"};switch t.biome {case "Bosque","Selva","Bosque boreal":return "tree.fill";case "Montaña","Tierras altas":return "mountain.2.fill";case "Costa","Bahía","Arrecife","Fiordo","Islas":return "water.waves";case "Desierto","Cañón":return "sun.max.fill";default:return "leaf.fill"} }
     func color(_ t:Territory)->Color {
@@ -359,9 +361,24 @@ struct MapGrid:View {
 }
 struct GlobeView:UIViewRepresentable {
     let territories:[Territory]
+    @Binding var selectedTerritory:Int
+    func makeCoordinator()->Coordinator { Coordinator(self) }
+    final class Coordinator:NSObject {
+        var parent:GlobeView
+        init(_ parent:GlobeView){self.parent=parent}
+        @objc func tapped(_ gesture:UITapGestureRecognizer) {
+            guard let view=gesture.view as? SCNView else{return}
+            let point=gesture.location(in:view)
+            for hit in view.hitTest(point,options:nil) {
+                if let name=hit.node.name, name.hasPrefix("territory_"), let id=Int(name.replacingOccurrences(of:"territory_",with:"")) { parent.selectedTerritory=id; return }
+            }
+        }
+    }
     func makeUIView(context:Context)->SCNView {
         let v=SCNView();let scene=SCNScene();v.scene=scene;v.backgroundColor=UIColor(red:0.025,green:0.07,blue:0.12,alpha:1);v.allowsCameraControl=true;v.autoenablesDefaultLighting=true
         let root=scene.rootNode
+        let tap=UITapGestureRecognizer(target:context.coordinator,action:#selector(Coordinator.tapped(_:)))
+        v.addGestureRecognizer(tap)
         let sphere=SCNSphere(radius:1.35);sphere.segmentCount=72
         let mat=SCNMaterial();mat.diffuse.contents=UIColor(red:0.08,green:0.31,blue:0.29,alpha:1);mat.specular.contents=UIColor.white;mat.shininess=0.5;sphere.materials=[mat]
         let planet=SCNNode(geometry:sphere);root.addChildNode(planet)
@@ -379,7 +396,8 @@ struct GlobeView:UIViewRepresentable {
             let patch=SCNSphere(radius:0.12 + CGFloat(t.level)*0.018);patch.segmentCount=16
             let pm=SCNMaterial();pm.diffuse.contents=UIColor(red:0.72,green:0.62,blue:0.35,alpha:1);pm.emission.contents=UIColor(red:0.18,green:0.12,blue:0.04,alpha:0.35);patch.materials=[pm]
             let n=SCNNode(geometry:patch)
-            let lat=Double((i/10)-5)*0.20;let lon=Double((i%10)-5)*0.32
+            n.name="territory_\\(t.id)"
+            let lat=Double((t.id/10)-5)*0.20;let lon=Double((t.id%10)-5)*0.32
             let r=1.38
             n.position=SCNVector3(Float(r*cos(lat)*sin(lon)),Float(r*sin(lat)),Float(r*cos(lat)*cos(lon)))
             planet.addChildNode(n)
@@ -389,7 +407,7 @@ struct GlobeView:UIViewRepresentable {
         planet.runAction(.repeatForever(.rotateBy(x:0.04,y:2 * .pi,z:0,duration:42)))
         return v
     }
-    func updateUIView(_ uiView:SCNView,context:Context){}
+    func updateUIView(_ uiView:SCNView,context:Context){context.coordinator.parent=self}
 }
 struct GameAction:View {
     let title:String;let icon:String;let cost:String;let action:()->Void
