@@ -177,13 +177,27 @@ struct Chronicle: Identifiable, Codable {
             nations[i].treasury += 65 + nations[i].technology*10
             nations[i].population += 2 + nations[i].technology
             let roll=Int.random(in:0...99)
-            if roll < 28 {
-                let t=territories.indices.filter{territories[$0].owner == nil && territories[$0].discovered}.randomElement()
-                if let t=t { territories[t].owner=nations[i].name; add("\(nations[i].name) funda un asentamiento en \(territories[t].name).") }
-            } else if roll < 48 {
+            if roll < 18 {
+                if let t=territories.indices.filter({!territories[$0].discovered}).randomElement() {
+                    territories[t].discovered=true
+                    add("Los exploradores de \(nations[i].name) cartografían \(territories[t].name).")
+                    if nations[i].treasury > 900 { territories[t].owner=nations[i].name; nations[i].treasury -= 240; add("\(nations[i].name) establece una colonia en \(territories[t].name).") }
+                }
+            } else if roll < 34 {
+                if let t=territories.indices.filter({territories[$0].owner == nil && territories[$0].discovered}).randomElement(), nations[i].treasury > 500 {
+                    territories[t].owner=nations[i].name; nations[i].treasury -= 220
+                    add("\(nations[i].name) funda un asentamiento en \(territories[t].name).")
+                }
+            } else if roll < 50 {
                 nations[i].technology += 1; add("Los sabios de \(nations[i].name) logran un avance tecnológico.")
-            } else if roll < 63 {
+            } else if roll < 65 {
                 nations[i].army += 3; add("\(nations[i].name) amplía sus fuerzas armadas.")
+            } else if roll < 78 {
+                nations[i].relation=min(100,nations[i].relation+2)
+                add("La diplomacia de \(nations[i].name) busca mejorar sus relaciones con Axelia.")
+            } else if roll < 90 {
+                nations[i].relation=max(-100,nations[i].relation-3)
+                add("Una disputa diplomática enfría las relaciones con \(nations[i].name).")
             }
         }
         let event=Int.random(in:0...4)
